@@ -23,9 +23,9 @@ case "$(uname -m)" in aarch64|arm64) ARCH=arm64 ;; x86_64) ARCH=amd64 ;; *) die 
 log "Installing base packages"
 if [[ $PM == apt ]]; then
   export DEBIAN_FRONTEND=noninteractive
-  apt-get update -y && apt-get install -y git curl ca-certificates
+  apt-get update -y && apt-get install -y git curl ca-certificates openssh-client sudo
 else
-  dnf install -y git curl ca-certificates
+  dnf install -y git curl ca-certificates openssh-clients sudo
 fi
 
 # Small VMs (the 1 GB AMD micro shape) run out of memory while building: add 2 GB of swap.
@@ -158,6 +158,22 @@ elif command -v iptables >/dev/null; then
   command -v netfilter-persistent >/dev/null && netfilter-persistent save || true
 fi
 
+log "Setting up auto-deploy from GitHub Actions"
+# A root-owned copy of update.sh: the app user can't edit what runs as root.
+install -o root -g root -m 755 "$APP_DIR/deploy/update.sh" /usr/local/sbin/movement-revival-update
+# 'deployer' can only run that one command over SSH: no shell, no port forwarding.
+id deployer >/dev/null 2>&1 || useradd --create-home --shell /bin/sh deployer
+DEPLOY_KEY=/etc/movement-revival/deploy_key
+install -d -m 700 /etc/movement-revival
+[[ -f $DEPLOY_KEY ]] || ssh-keygen -q -t ed25519 -N '' -C "github-actions-deploy" -f "$DEPLOY_KEY"
+install -d -o deployer -g deployer -m 700 /home/deployer/.ssh
+echo "restrict,command=\"sudo -n /usr/local/sbin/movement-revival-update\" $(cat "$DEPLOY_KEY.pub")" \
+  > /home/deployer/.ssh/authorized_keys
+chown deployer:deployer /home/deployer/.ssh/authorized_keys && chmod 600 /home/deployer/.ssh/authorized_keys
+SUDOERS=/etc/sudoers.d/movement-revival-deploy
+echo "deployer ALL=(root) NOPASSWD: /usr/local/sbin/movement-revival-update" > "$SUDOERS.tmp"
+chmod 440 "$SUDOERS.tmp" && visudo -cqf "$SUDOERS.tmp" && mv "$SUDOERS.tmp" "$SUDOERS"
+
 log "Starting"
 systemctl daemon-reload
 systemctl enable movement-revival caddy >/dev/null
@@ -175,5 +191,24 @@ it will be live at:
 
 The HTTPS certificate is issued on the first visit (can take ~30 seconds).
 Logs:    sudo journalctl -u movement-revival -f
-Update:  sudo bash $APP_DIR/deploy/update.sh
+Update:  sudo movement-revival-update
+MSG
+
+HOST_IP="${PUBLIC_IP:-$(curl -fsS https://api.ipify.org 2>/dev/null || echo YOUR-SERVER-IP)}"
+cat <<MSG
+
+---------------------------------------------------------------------------------------
+Auto-deploy: add these 3 secrets in GitHub → repo Settings → Secrets and variables →
+Actions → New repository secret (see deploy/DEPLOY.md). To show them again later:
+  sudo bash $APP_DIR/deploy/setup.sh   (safe to re-run)
+
+DEPLOY_HOST
+$HOST_IP
+
+DEPLOY_KNOWN_HOSTS
+$HOST_IP $(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null || echo "(no SSH host key found)")
+
+DEPLOY_SSH_KEY  (copy everything including the BEGIN/END lines)
+$(cat "$DEPLOY_KEY")
+---------------------------------------------------------------------------------------
 MSG
