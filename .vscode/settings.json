@@ -1,5 +1,7 @@
 {
-    "python.analysis.extraPaths": [
-        "./backend/db_func"
-    ]
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports": "explicit",
+    "source.sortMembers": "explicit"
+  }
 }

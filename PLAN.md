@@ -24,7 +24,7 @@ lower back, abs/obliques, hip, glute, groin, thigh (quad/hamstring), knee, shin/
 ## Stack
 - **App:** Expo (React Native + TypeScript) with Expo Router. One codebase for Android, iOS (through Expo Go) and web.
 - **API:** Expo Router API routes. Fallback if those are painful: a small Hono server.
-- **DB:** SQLite (Drizzle ORM). Images are stored as files, not in the database.
+- **DB:** SQLite through Node's built-in `node:sqlite` (no native modules to compile on the VM). Images are stored as files, not in the database.
 - **AI:** Claude API, called only from the server. The API key never ships in the app.
 - **Hosting:** Oracle Always Free VM running Node, behind Caddy for HTTPS.
 - **Distribution:** web on the VM, Android APK through EAS (free tier), iOS through Expo Go.
@@ -35,7 +35,7 @@ lower back, abs/obliques, hip, glute, groin, thigh (quad/hamstring), knee, shin/
 - `injury_body_parts`: injury_id, body_part_id
 
 ## Milestones
-1. Scaffold Expo app, DB schema, seed the body regions.
+1. ✅ Scaffold Expo app, DB schema, seed the body regions.
 2. Injury list and injury screens (read-only) with 3–5 seed injuries.
 3. Body map SVG with tappable regions.
 4. Admin form + AI draft.
@@ -43,5 +43,4 @@ lower back, abs/obliques, hip, glute, groin, thigh (quad/hamstring), knee, shin/
 6. Content: reach 30+ injuries, then make it look nice.
 
 ## Old code
-The Flask/React v1 (`backend/`, `frontend/`) is replaced. Its database held only test rows.
-Delete it once v2 milestone 1 lands.
+The Flask/React v1 was removed in milestone 1. Its database held only test rows. It's still in git history (commit `5630b46`).
