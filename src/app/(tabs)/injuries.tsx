@@ -1,12 +1,13 @@
+import { Link } from 'expo-router';
 import { useDeferredValue, useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { InjuryCard } from '@/components/injury-card';
 import { Screen } from '@/components/screen';
 import { LoadStatus } from '@/components/status';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing, TopTabInset } from '@/constants/theme';
-import { useApi } from '@/hooks/use-api';
+import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { useTheme } from '@/hooks/use-theme';
 import type { InjurySummary } from '@/lib/types';
 
@@ -14,13 +15,23 @@ export default function InjuriesScreen() {
   const theme = useTheme();
   const [query, setQuery] = useState('');
   const q = useDeferredValue(query.trim());
-  const { data, loading, error } = useApi<InjurySummary[]>(
+  const { data, loading, error, reload } = useApi<InjurySummary[]>(
     `/api/injuries${q ? `?q=${encodeURIComponent(q)}` : ''}`,
   );
 
+  // Pick up injuries added or edited elsewhere when coming back to this tab.
+  useReloadOnFocus(reload);
+
   return (
     <Screen topInset={TopTabInset}>
-      <ThemedText type="title">Injuries</ThemedText>
+      <View style={styles.header}>
+        <ThemedText type="title">Injuries</ThemedText>
+        <Link href="/admin" asChild>
+          <Pressable accessibilityRole="button" style={({ pressed }) => pressed && styles.pressed}>
+            <ThemedText type="linkPrimary">+ Add</ThemedText>
+          </Pressable>
+        </Link>
+      </View>
       <TextInput
         value={query}
         onChangeText={setQuery}
@@ -42,6 +53,8 @@ export default function InjuriesScreen() {
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pressed: { opacity: 0.6 },
   search: {
     fontSize: 16,
     paddingVertical: Spacing.three,

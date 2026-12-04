@@ -13,11 +13,11 @@ npm run web        # web app + API at http://localhost:8081
 npm start          # scan the QR code with Expo Go on your phone
 ```
 
-On a phone, the app needs to know where the API is. Create `.env.local` with your computer's LAN IP:
+Settings go in `.env.local` (copy `.env.example`). Restart the server after changing it.
 
-```
-EXPO_PUBLIC_API_URL=http://192.168.x.x:8081
-```
+- `ADMIN_PASSWORD`: unlocks **Injuries → + Add** and **Edit this injury**.
+- `ANTHROPIC_API_KEY`: enables **Draft with AI** (Claude fills in the form, you review it). Each draft costs a few cents.
+- `EXPO_PUBLIC_API_URL`: only for phones, set to your computer's LAN IP, e.g. `http://192.168.x.x:8081`.
 
 The database is created on first request at `data/movement-revival.db` (override with `DB_PATH`).
 Body regions are seeded from `src/data/body-parts.ts`, and 5 starter injuries from `src/data/seed-injuries.ts` (only when the table is empty).
@@ -26,6 +26,11 @@ Body regions are seeded from `src/data/body-parts.ts`, and 5 starter injuries fr
 
 - `GET /api/injuries?q=&bodyPart=`: injury summaries, A–Z
 - `GET /api/injuries/:slug`: one injury
+- `POST /api/injuries` (admin): create an injury
+- `PUT /api/injuries/:slug` (admin): update an injury (its URL stays the same if renamed)
+- `POST /api/draft` (admin): AI-drafted fields for `{ name, bodyParts, notes? }`
+
+Admin routes need the `x-admin-password` header.
 
 ## Troubleshooting
 

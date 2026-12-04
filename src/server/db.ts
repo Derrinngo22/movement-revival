@@ -189,11 +189,7 @@ export function createInjury(data: NewInjury, conn: DatabaseSync = getDb()): Inj
       JSON.stringify(data.sports),
       data.imagePath ?? null,
     );
-  const link = conn.prepare(
-    `INSERT OR IGNORE INTO injury_body_parts (injury_id, body_part_id)
-     SELECT ?, id FROM body_parts WHERE slug = ?`,
-  );
-  for (const bp of data.bodyParts) link.run(lastInsertRowid, bp);
+  linkBodyParts(conn, lastInsertRowid, data.bodyParts);
   return { ...data, id: Number(lastInsertRowid), slug } as Injury;
 }
 
@@ -209,4 +205,62 @@ function seedInjuries(conn: DatabaseSync) {
     conn.exec('ROLLBACK');
     throw e;
   }
+}
+
+export class DuplicateInjuryError extends Error {}
+
+/** Throws DuplicateInjuryError if another injury already has this name's slug. */
+function assertSlugFree(conn: DatabaseSync, slug: string, exceptId?: number) {
+  const row = conn.prepare('SELECT id FROM injuries WHERE slug = ?').get(slug) as { id: number } | undefined;
+  if (row && row.id !== exceptId) throw new DuplicateInjuryError('An injury with that name already exists.');
+}
+
+function linkBodyParts(conn: DatabaseSync, injuryId: number | bigint, bodyParts: string[]) {
+  conn.prepare('DELETE FROM injury_body_parts WHERE injury_id = ?').run(injuryId);
+  const link = conn.prepare(
+    `INSERT OR IGNORE INTO injury_body_parts (injury_id, body_part_id)
+     SELECT ?, id FROM body_parts WHERE slug = ?`,
+  );
+  for (const bp of bodyParts) link.run(injuryId, bp);
+}
+
+/** Creates an injury from the admin form. Returns the saved injury. */
+export function addInjury(data: NewInjury): Injury {
+  const conn = getDb();
+  assertSlugFree(conn, slugify(data.name));
+  const { slug } = createInjury(data, conn);
+  return getInjury(slug)!;
+}
+
+/** Updates an injury. The slug (URL) stays the same even if the name changes, so links keep working. */
+export function updateInjury(slug: string, data: NewInjury): Injury | null {
+  const conn = getDb();
+  const existing = getInjury(slug);
+  if (!existing) return null;
+  conn.exec('BEGIN IMMEDIATE');
+  try {
+    conn
+      .prepare(
+        `UPDATE injuries SET name = ?, summary = ?, symptoms = ?, causes = ?, red_flags = ?, rehab = ?,
+           prevention = ?, sports = ?, updated_at = datetime('now')
+         WHERE id = ?`,
+      )
+      .run(
+        data.name.trim(),
+        data.summary,
+        data.symptoms,
+        data.causes,
+        data.redFlags,
+        JSON.stringify(data.rehab),
+        data.prevention,
+        JSON.stringify(data.sports),
+        existing.id,
+      );
+    linkBodyParts(conn, existing.id, data.bodyParts);
+    conn.exec('COMMIT');
+  } catch (e) {
+    conn.exec('ROLLBACK');
+    throw e;
+  }
+  return getInjury(slug);
 }

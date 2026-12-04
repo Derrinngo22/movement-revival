@@ -8,13 +8,14 @@ import { LoadStatus } from '@/components/status';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
-import { useApi } from '@/hooks/use-api';
+import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { bodyPartName } from '@/lib/body-parts';
 import type { Injury } from '@/lib/types';
 
 export default function InjuryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { data: injury, loading, error } = useApi<Injury>(`/api/injuries/${encodeURIComponent(slug)}`);
+  const { data: injury, loading, error, reload } = useApi<Injury>(`/api/injuries/${encodeURIComponent(slug)}`);
+  useReloadOnFocus(reload);
 
   return (
     <Screen>
@@ -62,6 +63,11 @@ export default function InjuryScreen() {
           <Section title="Prevention">{injury.prevention}</Section>
           {injury.sports.length > 0 && <Section title="Common in">{injury.sports.join(', ')}</Section>}
           <Disclaimer />
+          <Link href={{ pathname: '/admin', params: { slug: injury.slug } }}>
+            <ThemedText type="small" themeColor="textSecondary">
+              Edit this injury
+            </ThemedText>
+          </Link>
         </>
       )}
     </Screen>
