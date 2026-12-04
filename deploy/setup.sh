@@ -119,8 +119,17 @@ WantedBy=multi-user.target
 UNIT
 
 install -d /etc/caddy
+# If something else holds 443 on another interface (e.g. Tailscale Serve), only listen on the main IP.
+CADDY_GLOBAL=""
+if ip link show tailscale0 >/dev/null 2>&1; then
+  MAIN_IP="$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src") { print $(i + 1); exit }}')"
+  [[ -n $MAIN_IP ]] && CADDY_GLOBAL="{
+	default_bind $MAIN_IP
+}
+"
+fi
 cat > /etc/caddy/Caddyfile <<CADDY
-$DOMAIN {
+$CADDY_GLOBAL$DOMAIN {
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:$PORT
 }
