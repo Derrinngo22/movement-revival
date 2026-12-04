@@ -6,6 +6,8 @@
 # GitHub Actions runs the installed copy (/usr/local/sbin/movement-revival-update) over SSH.
 # The database in /var/lib/movement-revival is never touched.
 set -euo pipefail
+# Oracle Linux's sudo leaves /usr/local/bin out of PATH, where Caddy and the update command live.
+export PATH="/usr/local/sbin:/usr/local/bin:$PATH"
 APP_DIR=/opt/movement-revival
 APP_USER=movement
 ENV_FILE=/etc/movement-revival.env

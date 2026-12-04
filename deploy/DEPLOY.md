@@ -59,7 +59,7 @@ Port 22 must be open to the internet (it is by default on Oracle). If you later 
 ## Updating by hand
 
 ```bash
-sudo movement-revival-update
+sudo /usr/local/sbin/movement-revival-update
 ```
 
 Your injuries are kept: the database lives in `/var/lib/movement-revival`, outside the code.

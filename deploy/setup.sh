@@ -4,6 +4,8 @@
 #   or, from a checkout:  sudo bash deploy/setup.sh
 # Safe to re-run. Options (env vars): BRANCH, DOMAIN, ADMIN_PASSWORD, REPO.
 set -euo pipefail
+# Oracle Linux's sudo leaves /usr/local/bin out of PATH, where Caddy and the update command live.
+export PATH="/usr/local/sbin:/usr/local/bin:$PATH"
 
 REPO="${REPO:-https://github.com/Derrinngo22/movement-revival.git}"
 BRANCH="${BRANCH:-claude/v2-plan}"
@@ -170,6 +172,7 @@ install -d -o deployer -g deployer -m 700 /home/deployer/.ssh
 echo "restrict,command=\"sudo -n /usr/local/sbin/movement-revival-update\" $(cat "$DEPLOY_KEY.pub")" \
   > /home/deployer/.ssh/authorized_keys
 chown deployer:deployer /home/deployer/.ssh/authorized_keys && chmod 600 /home/deployer/.ssh/authorized_keys
+command -v restorecon >/dev/null && restorecon -R /home/deployer/.ssh || true  # SELinux (Oracle Linux)
 SUDOERS=/etc/sudoers.d/movement-revival-deploy
 echo "deployer ALL=(root) NOPASSWD: /usr/local/sbin/movement-revival-update" > "$SUDOERS.tmp"
 chmod 440 "$SUDOERS.tmp" && visudo -cqf "$SUDOERS.tmp" && mv "$SUDOERS.tmp" "$SUDOERS"
@@ -191,7 +194,7 @@ it will be live at:
 
 The HTTPS certificate is issued on the first visit (can take ~30 seconds).
 Logs:    sudo journalctl -u movement-revival -f
-Update:  sudo movement-revival-update
+Update:  sudo /usr/local/sbin/movement-revival-update
 MSG
 
 HOST_IP="${PUBLIC_IP:-$(curl -fsS https://api.ipify.org 2>/dev/null || echo YOUR-SERVER-IP)}"
