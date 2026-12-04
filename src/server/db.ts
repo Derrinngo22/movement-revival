@@ -7,7 +7,8 @@ import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 import { BODY_PARTS } from '@/data/body-parts';
-import type { BodyPart } from '@/lib/types';
+import { SEED_INJURIES } from '@/data/seed-injuries';
+import type { BodyPart, Injury, InjurySummary, NewInjury } from '@/lib/types';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS body_parts (
@@ -50,6 +51,7 @@ export function getDb(): DatabaseSync {
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
   seedBodyParts(db);
+  seedInjuries(db);
   return db;
 }
 
@@ -66,4 +68,136 @@ export function listBodyParts(): BodyPart[] {
   return getDb()
     .prepare('SELECT slug, name, view FROM body_parts ORDER BY name')
     .all() as BodyPart[];
+}
+
+export function getBodyPart(slug: string): BodyPart | null {
+  return (getDb().prepare('SELECT slug, name, view FROM body_parts WHERE slug = ?').get(slug) as
+    | BodyPart
+    | undefined) ?? null;
+}
+
+// ---------- injuries ----------
+
+type InjuryRow = {
+  id: number;
+  slug: string;
+  name: string;
+  summary: string;
+  symptoms: string;
+  causes: string;
+  red_flags: string;
+  rehab: string;
+  prevention: string;
+  sports: string;
+  image_path: string | null;
+  body_parts: string | null; // comma-separated slugs from GROUP_CONCAT
+  created_at: string;
+  updated_at: string;
+};
+
+const INJURY_SELECT = `
+  SELECT i.*, GROUP_CONCAT(bp.slug) AS body_parts
+  FROM injuries i
+  LEFT JOIN injury_body_parts ibp ON ibp.injury_id = i.id
+  LEFT JOIN body_parts bp ON bp.id = ibp.body_part_id`;
+
+function toInjury(r: InjuryRow): Injury {
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    summary: r.summary,
+    symptoms: r.symptoms,
+    causes: r.causes,
+    redFlags: r.red_flags,
+    rehab: JSON.parse(r.rehab),
+    prevention: r.prevention,
+    sports: JSON.parse(r.sports),
+    imagePath: r.image_path,
+    bodyParts: r.body_parts ? r.body_parts.split(',') : [],
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+function toSummary(i: Injury): InjurySummary {
+  return { slug: i.slug, name: i.name, summary: i.summary, bodyParts: i.bodyParts };
+}
+
+export function slugify(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Lists injuries A–Z, optionally filtered by body part slug and/or a search term. */
+export function listInjuries(opts: { bodyPart?: string; q?: string } = {}): InjurySummary[] {
+  const where: string[] = [];
+  const params: string[] = [];
+  if (opts.bodyPart) {
+    where.push(`i.id IN (SELECT ibp2.injury_id FROM injury_body_parts ibp2
+                JOIN body_parts bp2 ON bp2.id = ibp2.body_part_id WHERE bp2.slug = ?)`);
+    params.push(opts.bodyPart);
+  }
+  if (opts.q?.trim()) {
+    const like = `%${opts.q.trim().replace(/[%_\\]/g, (c) => '\\' + c)}%`;
+    where.push(`(i.name LIKE ? ESCAPE '\\' OR i.summary LIKE ? ESCAPE '\\'
+                OR i.symptoms LIKE ? ESCAPE '\\' OR i.sports LIKE ? ESCAPE '\\')`);
+    params.push(like, like, like, like);
+  }
+  const sql = `${INJURY_SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+               GROUP BY i.id ORDER BY i.name COLLATE NOCASE`;
+  return (getDb().prepare(sql).all(...params) as InjuryRow[]).map(toInjury).map(toSummary);
+}
+
+export function getInjury(slug: string): Injury | null {
+  const row = getDb()
+    .prepare(`${INJURY_SELECT} WHERE i.slug = ? GROUP BY i.id`)
+    .get(slug) as InjuryRow | undefined;
+  return row ? toInjury(row) : null;
+}
+
+export function createInjury(data: NewInjury, conn: DatabaseSync = getDb()): Injury {
+  const slug = slugify(data.name);
+  const { lastInsertRowid } = conn
+    .prepare(
+      `INSERT INTO injuries (slug, name, summary, symptoms, causes, red_flags, rehab, prevention, sports, image_path)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      slug,
+      data.name.trim(),
+      data.summary,
+      data.symptoms,
+      data.causes,
+      data.redFlags,
+      JSON.stringify(data.rehab),
+      data.prevention,
+      JSON.stringify(data.sports),
+      data.imagePath ?? null,
+    );
+  const link = conn.prepare(
+    `INSERT OR IGNORE INTO injury_body_parts (injury_id, body_part_id)
+     SELECT ?, id FROM body_parts WHERE slug = ?`,
+  );
+  for (const bp of data.bodyParts) link.run(lastInsertRowid, bp);
+  return { ...data, id: Number(lastInsertRowid), slug } as Injury;
+}
+
+/** Inserts the starter injuries once, when the table is empty. */
+function seedInjuries(conn: DatabaseSync) {
+  const { n } = conn.prepare('SELECT COUNT(*) AS n FROM injuries').get() as { n: number };
+  if (n > 0) return;
+  conn.exec('BEGIN');
+  try {
+    for (const injury of SEED_INJURIES) createInjury(injury, conn);
+    conn.exec('COMMIT');
+  } catch (e) {
+    conn.exec('ROLLBACK');
+    throw e;
+  }
 }

@@ -36,7 +36,7 @@ lower back, abs/obliques, hip, glute, groin, thigh (quad/hamstring), knee, shin/
 
 ## Milestones
 1. ✅ Scaffold Expo app, DB schema, seed the body regions.
-2. Injury list and injury screens (read-only) with 3–5 seed injuries.
+2. ✅ Injury list and injury screens (read-only) with 3–5 seed injuries.
 3. Body map SVG with tappable regions.
 4. Admin form + AI draft.
 5. Deploy to the Oracle VM and build the Android APK.

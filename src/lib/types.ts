@@ -28,3 +28,11 @@ export type Injury = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** Fields needed to create an injury (id, slug and timestamps are set by the server). */
+export type NewInjury = Omit<Injury, 'id' | 'slug' | 'imagePath' | 'createdAt' | 'updatedAt'> & {
+  imagePath?: string | null;
+};
+
+/** Lightweight row used in lists. */
+export type InjurySummary = Pick<Injury, 'slug' | 'name' | 'summary' | 'bodyParts'>;

@@ -20,7 +20,12 @@ EXPO_PUBLIC_API_URL=http://192.168.x.x:8081
 ```
 
 The database is created on first request at `data/movement-revival.db` (override with `DB_PATH`).
-Body regions are seeded from `src/data/body-parts.ts`.
+Body regions are seeded from `src/data/body-parts.ts`, and 5 starter injuries from `src/data/seed-injuries.ts` (only when the table is empty).
+
+## API
+
+- `GET /api/injuries?q=&bodyPart=`: injury summaries, A–Z
+- `GET /api/injuries/:slug`: one injury
 
 ## Checks
 
