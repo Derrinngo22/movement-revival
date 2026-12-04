@@ -32,7 +32,7 @@ Admin routes need the `x-admin-password` header.
 
 ## Deploying
 
-See [deploy/DEPLOY.md](deploy/DEPLOY.md) to put it on an Oracle Cloud VM and build the Android APK.
+See [deploy/DEPLOY.md](deploy/DEPLOY.md) to put it on an Oracle Cloud VM and build the Android APK. Once set up, every push to `claude/v2-plan` deploys automatically through GitHub Actions, and a failed build rolls back.
 
 Production build locally: `npm run build`, then `npm run serve` (http://127.0.0.1:3000).
 

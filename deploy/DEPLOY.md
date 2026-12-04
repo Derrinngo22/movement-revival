@@ -37,10 +37,29 @@ Have your own domain? Point its DNS A record at the VM's public IP, then run wit
 
 Visit the URL it printed. The first visit can take ~30 seconds while the certificate is issued.
 
-## Updating after new code is pushed
+## 4. Turn on auto-deploy (one time)
+
+The setup script prints 3 values at the end. In GitHub, open the repo → **Settings → Secrets and variables → Actions → New repository secret**, and add each one:
+
+| Name | Value |
+|---|---|
+| `DEPLOY_HOST` | the server IP |
+| `DEPLOY_KNOWN_HOSTS` | the host key line |
+| `DEPLOY_SSH_KEY` | the private key, including the BEGIN/END lines |
+
+To print them again, re-run setup (it's safe): `sudo bash /opt/movement-revival/deploy/setup.sh`.
+
+From then on, every push to `claude/v2-plan` does this:
+1. GitHub checks the code (typecheck and lint). If that fails, nothing is deployed.
+2. GitHub connects over SSH as `deployer`. That key can only run the update command, nothing else.
+3. The server pulls, builds and restarts. If the build or startup fails, it **rolls back** to the previous version, so the site stays up. The failed run shows red in the GitHub **Actions** tab.
+
+Port 22 must be open to the internet (it is by default on Oracle). If you later deploy from a different branch, change `branches:` in `.github/workflows/deploy.yml` and re-run setup with `BRANCH=<name>`.
+
+## Updating by hand
 
 ```bash
-sudo bash /opt/movement-revival/deploy/update.sh
+sudo movement-revival-update
 ```
 
 Your injuries are kept: the database lives in `/var/lib/movement-revival`, outside the code.
