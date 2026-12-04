@@ -47,11 +47,20 @@ export function getDb(): DatabaseSync {
   if (db) return db;
   const file = resolve(process.env.DB_PATH ?? 'data/movement-revival.db');
   mkdirSync(dirname(file), { recursive: true });
-  db = new DatabaseSync(file);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-  db.exec(SCHEMA);
-  seedBodyParts(db);
-  seedInjuries(db);
+  const conn = new DatabaseSync(file);
+  try {
+    // Wait (instead of failing) if another connection, e.g. a second API route bundle, holds the lock.
+    conn.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+    conn.exec(SCHEMA);
+    seedBodyParts(conn);
+    seedInjuries(conn);
+  } catch (e) {
+    // Don't cache a half-initialised connection: close it so the next request retries setup.
+    conn.close();
+    console.error('[db] setup failed:', e);
+    throw e;
+  }
+  db = conn;
   return db;
 }
 
@@ -190,11 +199,11 @@ export function createInjury(data: NewInjury, conn: DatabaseSync = getDb()): Inj
 
 /** Inserts the starter injuries once, when the table is empty. */
 function seedInjuries(conn: DatabaseSync) {
-  const { n } = conn.prepare('SELECT COUNT(*) AS n FROM injuries').get() as { n: number };
-  if (n > 0) return;
-  conn.exec('BEGIN');
+  // IMMEDIATE takes the write lock first, so two connections can't both see an empty table and seed twice.
+  conn.exec('BEGIN IMMEDIATE');
   try {
-    for (const injury of SEED_INJURIES) createInjury(injury, conn);
+    const { n } = conn.prepare('SELECT COUNT(*) AS n FROM injuries').get() as { n: number };
+    if (n === 0) for (const injury of SEED_INJURIES) createInjury(injury, conn);
     conn.exec('COMMIT');
   } catch (e) {
     conn.exec('ROLLBACK');
