@@ -27,6 +27,14 @@ Body regions are seeded from `src/data/body-parts.ts`, and 5 starter injuries fr
 - `GET /api/injuries?q=&bodyPart=`: injury summaries, A–Z
 - `GET /api/injuries/:slug`: one injury
 
+## Troubleshooting
+
+If a change doesn't show up in the browser, restart the dev server with a cleared cache:
+
+```bash
+npx expo start --web --clear
+```
+
 ## Checks
 
 ```bash
@@ -38,5 +46,5 @@ npm run lint
 
 - `src/app/`: screens (Expo Router) and API routes (`api/`)
 - `src/server/`: server-only code (database)
-- `src/data/`: static data (body regions)
+- `src/data/`: static data (body regions, body map shapes, starter injuries)
 - `src/lib/`: shared types and API helpers
