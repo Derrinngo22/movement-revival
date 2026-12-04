@@ -10,7 +10,7 @@ export const RehabPhaseSchema = z.object({
   exercises: z.array(z.string().min(1)).min(1).describe('3–5 named exercises or actions'),
 });
 
-/** The editable content of an injury: what the form sends and what the AI drafts. */
+/** The editable content of an injury: what the admin form sends. */
 export const InjuryInputSchema = z.object({
   name: z.string().trim().min(2).max(120),
   bodyParts: z.array(z.enum(slugs)).min(1).describe('Body part slugs this injury affects'),

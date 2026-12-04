@@ -8,7 +8,7 @@
 2. **Body part screen:** the injuries for that region, in A–Z order.
 3. **Injury screen:** summary, symptoms, causes, red flags ("see a doctor if…"), rehab phases, prevention, related sports, image.
 4. **All injuries:** an A–Z list with search.
-5. **Add/edit injury (admin only):** type a name and pick body parts, then press **"AI draft"** to have Claude fill in the fields. Review and edit, then save.
+5. **Add/edit injury (admin only):** a password-protected form to enter each injury by hand.
 6. **Disclaimer:** not medical advice. Shown on first launch and in the injury screen footer.
 
 ## Later (backlog)
@@ -25,7 +25,6 @@ lower back, abs/obliques, hip, glute, groin, thigh (quad/hamstring), knee, shin/
 - **App:** Expo (React Native + TypeScript) with Expo Router. One codebase for Android, iOS (through Expo Go) and web.
 - **API:** Expo Router API routes. Fallback if those are painful: a small Hono server.
 - **DB:** SQLite through Node's built-in `node:sqlite` (no native modules to compile on the VM). Images are stored as files, not in the database.
-- **AI:** Claude API, called only from the server. The API key never ships in the app.
 - **Hosting:** Oracle Always Free VM running Node, behind Caddy for HTTPS.
 - **Distribution:** web on the VM, Android APK through EAS (free tier), iOS through Expo Go.
 
@@ -38,7 +37,7 @@ lower back, abs/obliques, hip, glute, groin, thigh (quad/hamstring), knee, shin/
 1. ✅ Scaffold Expo app, DB schema, seed the body regions.
 2. ✅ Injury list and injury screens (read-only) with 3–5 seed injuries.
 3. ✅ Body map SVG with tappable regions.
-4. ✅ Admin form + AI draft.
+4. ✅ Admin form (manual entry). AI drafting was tried and dropped.
 5. Deploy to the Oracle VM and build the Android APK.
 6. Content: reach 30+ injuries, then make it look nice.
 

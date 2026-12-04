@@ -110,12 +110,9 @@ function SignIn({ onDone }: { onDone: () => void }) {
 
 function InjuryForm({ slug }: { slug?: string }) {
   const [form, setForm] = useState<Form>(EMPTY);
-  const [notes, setNotes] = useState('');
   const [loadingExisting, setLoadingExisting] = useState(Boolean(slug));
-  const [drafting, setDrafting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<{ message: string; fields: string[] } | null>(null);
-  const [drafted, setDrafted] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -133,24 +130,6 @@ function InjuryForm({ slug }: { slug?: string }) {
 
   const showError = (e: unknown) =>
     setError({ message: (e as Error).message, fields: e instanceof ApiError ? e.fields : [] });
-
-  const draft = async () => {
-    setDrafting(true);
-    setError(null);
-    try {
-      const result = await adminRequest<InjuryInput>('/api/draft', 'POST', {
-        name: form.name,
-        bodyParts: form.bodyParts,
-        notes,
-      });
-      setForm(toForm(result));
-      setDrafted(true);
-    } catch (e) {
-      showError(e);
-    } finally {
-      setDrafting(false);
-    }
-  };
 
   const save = async () => {
     setSaving(true);
@@ -192,34 +171,6 @@ function InjuryForm({ slug }: { slug?: string }) {
           })}
         </View>
       </View>
-
-      <ThemedView type="backgroundElement" style={styles.draftBox}>
-        <ThemedText type="smallBold">✨ AI draft</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Claude fills in every field below from the name. Review and edit before saving. It replaces what&apos;s
-          in the form.
-        </ThemedText>
-        <Field
-          label="Notes for Claude (optional)"
-          value={notes}
-          onChangeText={setNotes}
-          multiline
-          placeholder="Anything to include, e.g. a rehab exercise you like"
-          style={styles.inPhase}
-        />
-        <Button
-          title={drafted ? 'Redraft with AI' : 'Draft with AI'}
-          variant="secondary"
-          onPress={draft}
-          loading={drafting}
-          disabled={form.name.trim().length < 2}
-        />
-        {drafting && (
-          <ThemedText type="small" themeColor="textSecondary">
-            Drafting… this can take 20–60 seconds.
-          </ThemedText>
-        )}
-      </ThemedView>
 
       <Field label="Summary" value={form.summary} onChangeText={(v) => set('summary', v)} multiline />
       <Field label="Symptoms" value={form.symptoms} onChangeText={(v) => set('symptoms', v)} multiline />
@@ -301,7 +252,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   chip: { paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, borderRadius: Spacing.four },
   chipOn: { borderWidth: 1, borderColor: '#208AEF' },
-  draftBox: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
   phase: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
   // Inputs on a grey panel need a border to stand out from it.
   inPhase: { borderWidth: StyleSheet.hairlineWidth, borderColor: '#8885' },
