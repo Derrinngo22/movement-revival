@@ -28,7 +28,7 @@ export default function HomeScreen() {
   return (
     <Screen topInset={TopTabInset}>
       <ThemedText type="title">Movement Revival</ThemedText>
-      <ThemedText themeColor="textSecondary">Where does it hurt?</ThemedText>
+      <ThemedText themeColor="textSecondary">Where does it hurt? Tap a spot on the body.</ThemedText>
 
       <ThemedView type="backgroundElement" style={styles.toggle}>
         {(['front', 'back'] as const).map((v) => (
