@@ -18,7 +18,7 @@ PREV="$(as_app git -C "$APP_DIR" rev-parse HEAD)"
 
 checkout_latest() {
   as_app git -C "$APP_DIR" fetch --depth 1 origin "$BRANCH"
-  as_app git -C "$APP_DIR" checkout -B "$BRANCH" FETCH_HEAD
+  as_app git -C "$APP_DIR" checkout -f -B "$BRANCH" FETCH_HEAD
 }
 build() { as_app bash -c "cd '$APP_DIR' && npm ci --no-audit --no-fund && npm run build"; }
 restart_and_check() {
@@ -44,7 +44,7 @@ if build && restart_and_check; then
 fi
 
 echo "!!  ${NEW:0:7} failed to build or start. Rolling back to ${PREV:0:7}" >&2
-as_app git -C "$APP_DIR" checkout -B "$BRANCH" "$PREV"  # still in the local clone
+as_app git -C "$APP_DIR" checkout -f -B "$BRANCH" "$PREV"  # still in the local clone
 if build && restart_and_check; then
   echo "!!  Rolled back: the site is running ${PREV:0:7}. Fix the code and push again." >&2
 else

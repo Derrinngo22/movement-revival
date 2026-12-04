@@ -58,7 +58,7 @@ id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /us
 install -d -o "$APP_USER" -g "$APP_USER" -m 750 "$DATA_DIR"
 if [[ -d $APP_DIR/.git ]]; then
   sudo -u "$APP_USER" git -C "$APP_DIR" fetch --depth 1 origin "$BRANCH"
-  sudo -u "$APP_USER" git -C "$APP_DIR" checkout -B "$BRANCH" FETCH_HEAD
+  sudo -u "$APP_USER" git -C "$APP_DIR" checkout -f -B "$BRANCH" FETCH_HEAD
 else
   rm -rf "$APP_DIR" && install -d -o "$APP_USER" -g "$APP_USER" "$APP_DIR"
   sudo -u "$APP_USER" git clone --depth 1 --branch "$BRANCH" "$REPO" "$APP_DIR"
