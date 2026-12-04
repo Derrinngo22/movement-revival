@@ -30,6 +30,12 @@ Body regions are seeded from `src/data/body-parts.ts`, and 5 starter injuries fr
 
 Admin routes need the `x-admin-password` header.
 
+## Deploying
+
+See [deploy/DEPLOY.md](deploy/DEPLOY.md) to put it on an Oracle Cloud VM and build the Android APK.
+
+Production build locally: `npm run build`, then `npm run serve` (http://127.0.0.1:3000).
+
 ## Troubleshooting
 
 If a change doesn't show up in the browser, restart the dev server with a cleared cache:

@@ -38,7 +38,7 @@ lower back, abs/obliques, hip, glute, groin, thigh (quad/hamstring), knee, shin/
 2. ✅ Injury list and injury screens (read-only) with 3–5 seed injuries.
 3. ✅ Body map SVG with tappable regions.
 4. ✅ Admin form (manual entry). AI drafting was tried and dropped.
-5. Deploy to the Oracle VM and build the Android APK.
+5. ✅ Deploy kit for the Oracle VM + Android APK config (see deploy/DEPLOY.md). Live once the setup script runs on the VM.
 6. Content: reach 30+ injuries, then make it look nice.
 
 ## Old code

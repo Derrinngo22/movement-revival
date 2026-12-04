@@ -68,9 +68,12 @@ log "Building (a few minutes the first time)"
 sudo -u "$APP_USER" -H bash -c "cd '$APP_DIR' && npm ci --no-audit --no-fund && npm run build"
 
 log "Settings ($ENV_FILE)"
-PUBLIC_IP="$(curl -fsS https://api.ipify.org || curl -fsS https://ifconfig.me)"
 # No domain? <ip-with-dashes>.sslip.io points at this VM for free and gets a real HTTPS certificate.
-DOMAIN="${DOMAIN:-${PUBLIC_IP//./-}.sslip.io}"
+if [[ -z ${DOMAIN:-} ]]; then
+  PUBLIC_IP="$(curl -fsS https://api.ipify.org 2>/dev/null || curl -fsS https://ifconfig.me 2>/dev/null || true)"
+  [[ $PUBLIC_IP =~ ^[0-9]+(\.[0-9]+){3}$ ]] || die "couldn't detect the public IP; re-run with DOMAIN=<your domain or 1-2-3-4.sslip.io>"
+  DOMAIN="${PUBLIC_IP//./-}.sslip.io"
+fi
 if [[ ! -f $ENV_FILE ]]; then
   if [[ -z ${ADMIN_PASSWORD:-} ]]; then
     read -r -s -p "Choose an admin password (for adding/editing injuries): " ADMIN_PASSWORD < /dev/tty; echo

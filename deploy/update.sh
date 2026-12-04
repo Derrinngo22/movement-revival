@@ -6,7 +6,7 @@ APP_DIR=/opt/movement-revival
 APP_USER=movement
 [[ $EUID -eq 0 ]] || { echo "run with sudo" >&2; exit 1; }
 
-BRANCH="${BRANCH:-$(git -C "$APP_DIR" rev-parse --abbrev-ref HEAD)}"
+BRANCH="${BRANCH:-$(sudo -u "$APP_USER" git -C "$APP_DIR" rev-parse --abbrev-ref HEAD)}"
 echo "==> Updating to latest $BRANCH"
 sudo -u "$APP_USER" git -C "$APP_DIR" fetch --depth 1 origin "$BRANCH"
 sudo -u "$APP_USER" git -C "$APP_DIR" checkout -B "$BRANCH" FETCH_HEAD
