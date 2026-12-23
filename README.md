@@ -2,7 +2,6 @@
 
 Friends log their injuries and check in on each other, with an injury library (body map, rehab, red flags) as a reference.
 
-An injury library for athletes: tap a body part to see its injuries, plus symptoms, rehab and prevention.
 See [PLAN.md](PLAN.md) for the roadmap.
 
 Built with Expo (React Native + Expo Router). The API routes (`src/app/api/*+api.ts`) use SQLite through Node's built-in `node:sqlite`.
