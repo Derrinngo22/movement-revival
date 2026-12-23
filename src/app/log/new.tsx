@@ -67,7 +67,14 @@ export default function LogFormScreen() {
       const saved = id
         ? await sendJson<InjuryLog>(`/api/logs/${encodeURIComponent(id)}`, 'PUT', body)
         : await sendJson<InjuryLog>('/api/logs', 'POST', body);
-      router.replace({ pathname: '/log/[id]', params: { id: String(saved.id) } });
+      if (id) {
+        // Editing: back to the log page, which reloads on focus.
+        if (router.canGoBack()) router.back();
+        else router.replace({ pathname: '/log/[id]', params: { id: String(saved.id) } });
+      } else {
+        // New log: back to the Friends feed, where it now shows at the top.
+        router.dismissTo('/');
+      }
     } catch (e) {
       setError({ message: (e as Error).message, fields: e instanceof ApiError ? e.fields : [] });
     } finally {
