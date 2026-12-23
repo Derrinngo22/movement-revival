@@ -6,13 +6,14 @@ import { Button } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Field } from '@/components/field';
 import { NamePicker } from '@/components/name-picker';
+import { MonthPicker } from '@/components/month-picker';
 import { Checkbox, PainPicker } from '@/components/pain';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { BODY_PARTS } from '@/data/body-parts';
 import { useApi } from '@/hooks/use-api';
 import { ApiError, getJson, sendJson } from '@/lib/api';
-import { today } from '@/lib/dates';
+import { thisMonth } from '@/lib/dates';
 import type { LogInput } from '@/lib/log-schema';
 import { useMe } from '@/lib/me';
 import type { InjuryLog, InjurySummary } from '@/lib/types';
@@ -27,7 +28,7 @@ const EMPTY: Form = {
   pain: 5,
   status: 'active',
   notes: '',
-  startedOn: today(),
+  startedOn: thisMonth(),
 };
 
 /** New log, or edit one with ?id=. ?bodyPart= preselects the body part (from the body map). */
@@ -125,13 +126,8 @@ export default function LogFormScreen() {
         onChange={(v) => set('status', v ? 'recovered' : 'active')}
       />
 
-      <Field
-        label="When did it start?"
-        hint="YYYY-MM-DD"
-        value={form.startedOn}
-        onChangeText={(v) => set('startedOn', v)}
-        autoCorrect={false}
-      />
+      <ThemedText type="smallBold">When did it start?</ThemedText>
+      <MonthPicker value={form.startedOn} onChange={(v) => set('startedOn', v)} />
       <Field
         label="Notes"
         value={form.notes}

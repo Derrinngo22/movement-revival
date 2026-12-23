@@ -17,7 +17,7 @@ export const LogInputSchema = z.object({
   pain: z.number().int().min(0).max(10),
   status: z.enum(LOG_STATUSES),
   notes: z.string().trim().max(4000),
-  startedOn: z.iso.date(),
+  startedOn: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM'),
 });
 
 export const LogUpdateInputSchema = z

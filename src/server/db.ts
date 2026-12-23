@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS logs (
   pain         INTEGER NOT NULL CHECK (pain BETWEEN 0 AND 10),
   status       TEXT NOT NULL CHECK (status IN ('active', 'healing', 'recovered')),
   notes        TEXT NOT NULL DEFAULT '',
-  started_on   TEXT NOT NULL,     -- YYYY-MM-DD
+  started_on   TEXT NOT NULL,     -- YYYY-MM
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -86,6 +86,8 @@ export function getDb(): DatabaseSync {
     seedBodyParts(conn);
     seedInjuries(conn);
     conn.exec("UPDATE logs SET status = 'active' WHERE status = 'healing'; UPDATE log_updates SET status = 'active' WHERE status = 'healing';");
+    // Start dates used to be YYYY-MM-DD; only the month is kept now.
+    conn.exec('UPDATE logs SET started_on = substr(started_on, 1, 7) WHERE length(started_on) > 7;');
   } catch (e) {
     // Don't cache a half-initialised connection: close it so the next request retries setup.
     conn.close();

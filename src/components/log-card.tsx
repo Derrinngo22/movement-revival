@@ -6,7 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { bodyPartName } from '@/lib/body-parts';
-import { sinceDate, timeAgo } from '@/lib/dates';
+import { sinceMonth, timeAgo } from '@/lib/dates';
 import { STATUS_LABELS } from '@/lib/log-schema';
 import type { LogSummary } from '@/lib/types';
 
@@ -28,7 +28,7 @@ export function LogCard({ log, showPerson = true }: { log: LogSummary; showPerso
             {[
               bodyPartName(log.bodyPart),
               STATUS_LABELS[log.status],
-              log.status === 'recovered' ? null : sinceDate(log.startedOn),
+              log.status === 'recovered' ? null : sinceMonth(log.startedOn),
               log.updateCount ? `${log.updateCount} update${log.updateCount === 1 ? '' : 's'}` : null,
               timeAgo(log.updatedAt),
             ]

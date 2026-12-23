@@ -12,17 +12,26 @@ export function timeAgo(sqliteUtc: string): string {
   return parseUtc(sqliteUtc).toLocaleDateString();
 }
 
-/** Today's date in the user's time zone, as YYYY-MM-DD. */
-export function today(): string {
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** This month in the user's time zone, as YYYY-MM. */
+export function thisMonth(): string {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** "3 weeks" style duration since a YYYY-MM-DD date. */
-export function sinceDate(ymd: string): string {
-  const days = Math.max(0, Math.floor((Date.now() - new Date(ymd + 'T00:00:00').getTime()) / 86400000));
-  if (days === 0) return 'today';
-  if (days < 14) return `${days} day${days === 1 ? '' : 's'}`;
-  if (days < 60) return `${Math.floor(days / 7)} weeks`;
-  return `${Math.floor(days / 30)} months`;
+/** "2026-03" → "Mar 2026". */
+export function formatMonth(ym: string): string {
+  const [y, m] = ym.split('-').map(Number);
+  return `${MONTHS[m - 1] ?? '?'} ${y}`;
+}
+
+/** How long ago a YYYY-MM month was: "this month", "3 months", "2 years". */
+export function sinceMonth(ym: string): string {
+  const [y, m] = ym.split('-').map(Number);
+  const now = new Date();
+  const months = Math.max(0, (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m));
+  if (months === 0) return 'this month';
+  if (months < 24) return `${months} month${months === 1 ? '' : 's'}`;
+  return `${Math.floor(months / 12)} years`;
 }

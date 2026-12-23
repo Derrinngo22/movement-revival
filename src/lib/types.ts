@@ -53,7 +53,7 @@ export type LogSummary = {
   injuryName: string | null;
   pain: number; // 0–10
   status: LogStatus;
-  startedOn: string; // YYYY-MM-DD
+  startedOn: string; // YYYY-MM (month the injury started)
   updatedAt: string; // SQLite UTC "YYYY-MM-DD HH:MM:SS"
   updateCount: number;
 };

@@ -15,7 +15,7 @@ import { useApi, useReloadOnFocus } from '@/hooks/use-api';
 import { adminRequest, getAdminPassword } from '@/lib/admin';
 import { sendJson } from '@/lib/api';
 import { bodyPartName } from '@/lib/body-parts';
-import { sinceDate, timeAgo } from '@/lib/dates';
+import { formatMonth, sinceMonth, timeAgo } from '@/lib/dates';
 import { STATUS_LABELS } from '@/lib/log-schema';
 import { useMe } from '@/lib/me';
 import type { InjuryLog } from '@/lib/types';
@@ -46,8 +46,8 @@ export default function LogScreen() {
         <PainBadge pain={log.pain} status={log.status} />
       </View>
       <ThemedText themeColor="textSecondary">
-        {STATUS_LABELS[log.status]} · started {log.startedOn}
-        {sinceDate(log.startedOn) !== 'today' && ` (${sinceDate(log.startedOn)} ago)`}
+        {STATUS_LABELS[log.status]} · started {formatMonth(log.startedOn)}
+        {sinceMonth(log.startedOn) !== 'this month' && ` (${sinceMonth(log.startedOn)} ago)`}
       </ThemedText>
 
       {log.injurySlug && (
