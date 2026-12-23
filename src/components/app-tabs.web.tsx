@@ -19,11 +19,14 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+          <TabTrigger name="friends" href="/" asChild>
+            <TabButton>Friends</TabButton>
+          </TabTrigger>
+          <TabTrigger name="map" href="/map" asChild>
+            <TabButton>Body map</TabButton>
           </TabTrigger>
           <TabTrigger name="injuries" href="/injuries" asChild>
-            <TabButton>Injuries</TabButton>
+            <TabButton>Library</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>
@@ -49,9 +52,6 @@ export function CustomTabList(props: TabListProps) {
   return (
     <View {...props} style={styles.tabListContainer}>
       <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Movement Revival
-        </ThemedText>
 
         {props.children}
       </ThemedView>
@@ -70,16 +70,14 @@ const styles = StyleSheet.create({
   },
   innerContainer: {
     paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
+    paddingHorizontal: Spacing.three,
     borderRadius: Spacing.five,
     flexDirection: 'row',
     alignItems: 'center',
     flexGrow: 1,
+    justifyContent: 'center',
     gap: Spacing.two,
     maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
   },
   pressed: {
     opacity: 0.7,

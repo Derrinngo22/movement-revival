@@ -10,6 +10,8 @@ export default function RootLayout() {
         <Stack.Screen name="injury/[slug]" options={{ title: 'Injury' }} />
         <Stack.Screen name="body/[slug]" options={{ title: 'Body part' }} />
         <Stack.Screen name="admin" options={{ title: 'Admin' }} />
+        <Stack.Screen name="log/new" options={{ title: 'Log an injury' }} />
+        <Stack.Screen name="log/[id]" options={{ title: 'Injury log' }} />
       </Stack>
     </ThemeProvider>
   );

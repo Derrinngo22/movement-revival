@@ -36,3 +36,36 @@ export type NewInjury = Omit<Injury, 'id' | 'slug' | 'imagePath' | 'createdAt' |
 
 /** Lightweight row used in lists. */
 export type InjurySummary = Pick<Injury, 'slug' | 'name' | 'summary' | 'bodyParts'>;
+
+// ---------- friends' injury log ----------
+
+export type LogStatus = 'active' | 'healing' | 'recovered';
+
+export type Person = { id: number; name: string; openLogs: number };
+
+export type LogSummary = {
+  id: number;
+  personId: number;
+  personName: string;
+  title: string;
+  bodyPart: string; // body part slug
+  injurySlug: string | null;
+  injuryName: string | null;
+  pain: number; // 0–10
+  status: LogStatus;
+  startedOn: string; // YYYY-MM-DD
+  updatedAt: string; // SQLite UTC "YYYY-MM-DD HH:MM:SS"
+  updateCount: number;
+};
+
+export type LogUpdate = {
+  id: number;
+  authorId: number;
+  authorName: string;
+  note: string;
+  pain: number | null;
+  status: LogStatus | null;
+  createdAt: string;
+};
+
+export type InjuryLog = LogSummary & { notes: string; createdAt: string; updates: LogUpdate[] };

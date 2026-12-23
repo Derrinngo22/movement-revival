@@ -1,7 +1,14 @@
 # Movement Revival — Plan (v2, restart)
 
-**Goal:** Help athletes quickly understand an injury and how to rehab and prevent it.
-**Audience:** Me and other athletes. Free to run.
+**Goal (v3, Dec 2026):** A place for friends to log their injuries and check in on each other. The injury library stays as a reference.
+**Audience:** Me and my friends. Free to run.
+
+## Friends' log (v3)
+- **No accounts:** pick your name (saved in the browser). Anyone with the link can read and post. This was a deliberate choice; the risks are spam and strangers reading. Writes are rate-limited per IP, and the admin password can delete a log.
+- **Log:** what happened, body part, optional link to a library injury, pain 0–10, status (hurting / healing / recovered), start date, notes.
+- **Updates:** the owner checks in (note + new pain/status); friends leave notes.
+- **Screens:** Friends tab (landing: who's hurt right now, filter by person), log page, log form. Body part pages show friends' logs there.
+- **Later:** photos, reactions, recovery-time stats, per-person passcodes if strangers become a problem.
 
 ## MVP (v1)
 1. **Body map:** front and back views. Tap a region to see its injuries.

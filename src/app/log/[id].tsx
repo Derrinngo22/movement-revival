@@ -1,0 +1,180 @@
+import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+
+import { Button } from '@/components/button';
+import { Field } from '@/components/field';
+import { NamePicker } from '@/components/name-picker';
+import { PainBadge, PainPicker, StatusPicker } from '@/components/pain';
+import { Screen } from '@/components/screen';
+import { LoadStatus } from '@/components/status';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Spacing } from '@/constants/theme';
+import { useApi, useReloadOnFocus } from '@/hooks/use-api';
+import { adminRequest, getAdminPassword } from '@/lib/admin';
+import { sendJson } from '@/lib/api';
+import { bodyPartName } from '@/lib/body-parts';
+import { sinceDate, timeAgo } from '@/lib/dates';
+import { STATUS_LABELS } from '@/lib/log-schema';
+import { useMe } from '@/lib/me';
+import type { InjuryLog, LogStatus } from '@/lib/types';
+
+export default function LogScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: log, loading, error, reload } = useApi<InjuryLog>(`/api/logs/${encodeURIComponent(id)}`);
+  useReloadOnFocus(reload);
+
+  if (!log) {
+    return (
+      <Screen>
+        <LoadStatus loading={loading} error={error} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: log.personName }} />
+      <View style={styles.top}>
+        <View style={styles.titles}>
+          <ThemedText type="small" themeColor="textSecondary">
+            {log.personName} · {bodyPartName(log.bodyPart)}
+          </ThemedText>
+          <ThemedText type="subtitle">{log.title}</ThemedText>
+        </View>
+        <PainBadge pain={log.pain} status={log.status} />
+      </View>
+      <ThemedText themeColor="textSecondary">
+        {STATUS_LABELS[log.status]} · started {log.startedOn}
+        {sinceDate(log.startedOn) !== 'today' && ` (${sinceDate(log.startedOn)} ago)`}
+      </ThemedText>
+
+      {log.injurySlug && (
+        <Link href={{ pathname: '/injury/[slug]', params: { slug: log.injurySlug } }} asChild>
+          <Pressable>
+            <ThemedText type="linkPrimary">About {log.injuryName ?? 'this injury'}: rehab and red flags →</ThemedText>
+          </Pressable>
+        </Link>
+      )}
+      {!!log.notes && <ThemedText>{log.notes}</ThemedText>}
+
+      <Link href={{ pathname: '/log/new', params: { id: String(log.id) } }} asChild>
+        <Pressable>
+          <ThemedText type="linkPrimary">Edit</ThemedText>
+        </Pressable>
+      </Link>
+
+      <AddUpdate log={log} onAdded={reload} />
+
+      <ThemedText type="smallBold">Updates</ThemedText>
+      {log.updates.length === 0 && <ThemedText themeColor="textSecondary">No updates yet.</ThemedText>}
+      {log.updates.map((u) => (
+        <ThemedView key={u.id} type="backgroundElement" style={styles.update}>
+          <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="smallBold">{u.authorName}</ThemedText> · {timeAgo(u.createdAt)}
+            {u.pain !== null && ` · pain ${u.pain}/10`}
+            {u.status && ` · ${STATUS_LABELS[u.status]}`}
+          </ThemedText>
+          {!!u.note && <ThemedText>{u.note}</ThemedText>}
+        </ThemedView>
+      ))}
+
+      {getAdminPassword() && <AdminDelete id={log.id} />}
+    </Screen>
+  );
+}
+
+/** Check-in (owner: new pain/status) or comment (anyone). */
+function AddUpdate({ log, onAdded }: { log: InjuryLog; onAdded: () => void }) {
+  const me = useMe();
+  const [note, setNote] = useState('');
+  const [pain, setPain] = useState<number | null>(null);
+  const [status, setStatus] = useState<LogStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const isOwner = me?.id === log.personId;
+
+  const submit = async () => {
+    if (!me) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await sendJson(`/api/logs/${log.id}/updates`, 'POST', { authorId: me.id, note, pain, status });
+      setNote('');
+      setPain(null);
+      setStatus(null);
+      onAdded();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <ThemedView type="backgroundElement" style={styles.box}>
+      <ThemedText type="smallBold">{isOwner ? 'Check in' : 'Leave a note'}</ThemedText>
+      {!me ? (
+        <NamePicker />
+      ) : (
+        <>
+          <Field
+            label={isOwner ? 'How is it today?' : `Message for ${log.personName}`}
+            value={note}
+            onChangeText={setNote}
+            multiline
+            style={styles.input}
+          />
+          {isOwner && (
+            <>
+              <ThemedText type="small" themeColor="textSecondary">
+                Pain today (optional)
+              </ThemedText>
+              <PainPicker value={pain} onChange={setPain} allowNone />
+              <ThemedText type="small" themeColor="textSecondary">
+                Status (optional)
+              </ThemedText>
+              <StatusPicker value={status} onChange={setStatus} allowNone />
+            </>
+          )}
+          {error && (
+            <ThemedText type="small" style={styles.error}>
+              {error}
+            </ThemedText>
+          )}
+          <Button
+            title="Post"
+            onPress={submit}
+            loading={busy}
+            disabled={!note.trim() && pain === null && status === null}
+          />
+        </>
+      )}
+    </ThemedView>
+  );
+}
+
+function AdminDelete({ id }: { id: number }) {
+  const [busy, setBusy] = useState(false);
+  const remove = async () => {
+    if (Platform.OS === 'web' && !window.confirm('Delete this log and its updates?')) return;
+    setBusy(true);
+    try {
+      await adminRequest(`/api/logs/${id}`, 'DELETE');
+      router.replace('/');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <Button title="Delete log (admin)" variant="secondary" onPress={remove} loading={busy} />;
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', gap: Spacing.three, alignItems: 'flex-start' },
+  titles: { flex: 1, gap: Spacing.one },
+  box: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
+  input: { borderWidth: StyleSheet.hairlineWidth, borderColor: '#8885' },
+  update: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
+  error: { color: '#E5484D' },
+});

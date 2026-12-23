@@ -1,35 +1,20 @@
-import { apiUrl } from '@/lib/api';
+import { sendJson } from '@/lib/api';
+
+export { ApiError } from '@/lib/api';
 
 /** Admin password for this app session (kept in memory only, never saved to disk). */
 let password: string | null = null;
 
 export const getAdminPassword = () => password;
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly fields: string[] = [],
-  ) {
-    super(message);
-  }
-}
-
 /** Sends an admin request with the password header. Throws ApiError with the server's message. */
-export async function adminRequest<T>(
+export function adminRequest<T>(
   path: string,
-  method: 'POST' | 'PUT',
+  method: 'POST' | 'PUT' | 'DELETE',
   body?: unknown,
   pw: string | null = password,
 ): Promise<T> {
-  const res = await fetch(apiUrl(path), {
-    method,
-    headers: { 'content-type': 'application/json', 'x-admin-password': pw ?? '' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(json.error ?? `Request failed (${res.status})`, res.status, json.fields);
-  return json as T;
+  return sendJson<T>(path, method, body, { 'x-admin-password': pw ?? '' });
 }
 
 /** Checks a password with the server and remembers it if correct. */

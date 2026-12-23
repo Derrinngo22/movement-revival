@@ -39,6 +39,37 @@ CREATE TABLE IF NOT EXISTS injury_body_parts (
   body_part_id  INTEGER NOT NULL REFERENCES body_parts(id) ON DELETE CASCADE,
   PRIMARY KEY (injury_id, body_part_id)
 );
+
+-- Friends' injury log. Anyone with the link can read and write (no accounts, by design).
+CREATE TABLE IF NOT EXISTS people (
+  id          INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS logs (
+  id           INTEGER PRIMARY KEY,
+  person_id    INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+  title        TEXT NOT NULL,
+  body_part    TEXT NOT NULL,
+  injury_slug  TEXT,              -- optional link to the library
+  pain         INTEGER NOT NULL CHECK (pain BETWEEN 0 AND 10),
+  status       TEXT NOT NULL CHECK (status IN ('active', 'healing', 'recovered')),
+  notes        TEXT NOT NULL DEFAULT '',
+  started_on   TEXT NOT NULL,     -- YYYY-MM-DD
+  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS log_updates (
+  id          INTEGER PRIMARY KEY,
+  log_id      INTEGER NOT NULL REFERENCES logs(id) ON DELETE CASCADE,
+  author_id   INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+  note        TEXT NOT NULL DEFAULT '',
+  pain        INTEGER CHECK (pain BETWEEN 0 AND 10),
+  status      TEXT CHECK (status IN ('active', 'healing', 'recovered')),
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 let db: DatabaseSync | null = null;
