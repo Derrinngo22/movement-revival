@@ -5,7 +5,7 @@
 
 ## Friends' log (v3)
 - **No accounts:** pick your name (saved in the browser). Anyone with the link can read and post. This was a deliberate choice; the risks are spam and strangers reading. Writes are rate-limited per IP, and the admin password can delete a log.
-- **Log:** what happened, body part, optional link to a library injury, pain 0–10, status (hurting / healing / recovered), start date, notes.
+- **Log:** what happened, body part, optional link to a library injury, pain 0–10, an ongoing/recovered checkbox, start date, notes.
 - **Updates:** the owner checks in (note + new pain/status); friends leave notes.
 - **Screens:** Friends tab (landing: who's hurt right now, filter by person), log page, log form. Body part pages show friends' logs there.
 - **Later:** photos, reactions, recovery-time stats, per-person passcodes if strangers become a problem.

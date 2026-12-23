@@ -85,6 +85,7 @@ export function getDb(): DatabaseSync {
     conn.exec(SCHEMA);
     seedBodyParts(conn);
     seedInjuries(conn);
+    conn.exec("UPDATE logs SET status = 'active' WHERE status = 'healing'; UPDATE log_updates SET status = 'active' WHERE status = 'healing';");
   } catch (e) {
     // Don't cache a half-initialised connection: close it so the next request retries setup.
     conn.close();

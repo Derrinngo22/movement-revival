@@ -39,7 +39,7 @@ export type InjurySummary = Pick<Injury, 'slug' | 'name' | 'summary' | 'bodyPart
 
 // ---------- friends' injury log ----------
 
-export type LogStatus = 'active' | 'healing' | 'recovered';
+export type LogStatus = 'active' | 'recovered';
 
 export type Person = { id: number; name: string; openLogs: number };
 

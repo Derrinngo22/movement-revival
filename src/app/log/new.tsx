@@ -6,7 +6,7 @@ import { Button } from '@/components/button';
 import { Chip, ChipRow } from '@/components/chip';
 import { Field } from '@/components/field';
 import { NamePicker } from '@/components/name-picker';
-import { PainPicker, StatusPicker } from '@/components/pain';
+import { Checkbox, PainPicker } from '@/components/pain';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { BODY_PARTS } from '@/data/body-parts';
@@ -15,7 +15,7 @@ import { ApiError, getJson, sendJson } from '@/lib/api';
 import { today } from '@/lib/dates';
 import type { LogInput } from '@/lib/log-schema';
 import { useMe } from '@/lib/me';
-import type { InjuryLog, InjurySummary, LogStatus } from '@/lib/types';
+import type { InjuryLog, InjurySummary } from '@/lib/types';
 
 const SORTED_PARTS = [...BODY_PARTS].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -119,8 +119,11 @@ export default function LogFormScreen() {
       <ThemedText type="smallBold">Pain right now (0 = none, 10 = worst)</ThemedText>
       <PainPicker value={form.pain} onChange={(v) => set('pain', v ?? 0)} />
 
-      <ThemedText type="smallBold">Status</ThemedText>
-      <StatusPicker value={form.status} onChange={(v) => set('status', (v ?? 'active') as LogStatus)} />
+      <Checkbox
+        label="Recovered"
+        value={form.status === 'recovered'}
+        onChange={(v) => set('status', v ? 'recovered' : 'active')}
+      />
 
       <Field
         label="When did it start?"

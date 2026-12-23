@@ -4,8 +4,8 @@ import { BODY_PARTS } from '@/data/body-parts';
 
 const slugs = BODY_PARTS.map((p) => p.slug) as [string, ...string[]];
 
-export const LOG_STATUSES = ['active', 'healing', 'recovered'] as const;
-export const STATUS_LABELS = { active: 'Hurting', healing: 'Healing', recovered: 'Recovered' } as const;
+export const LOG_STATUSES = ['active', 'recovered'] as const;
+export const STATUS_LABELS = { active: 'Ongoing', recovered: 'Recovered' } as const;
 
 export const PersonInputSchema = z.object({ name: z.string().trim().min(1).max(40) });
 

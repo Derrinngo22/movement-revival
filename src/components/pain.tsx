@@ -1,9 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Chip, ChipRow } from '@/components/chip';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import { STATUS_LABELS } from '@/lib/log-schema';
 import type { LogStatus } from '@/lib/types';
 
 /** Green → amber → red as pain goes 0 → 10. */
@@ -43,29 +42,34 @@ export function PainPicker({
   );
 }
 
-export function StatusPicker({
-  value,
-  onChange,
-  allowNone,
-}: {
-  value: LogStatus | null;
-  onChange: (v: LogStatus | null) => void;
-  allowNone?: boolean;
-}) {
+/** A tick box with a label, e.g. "Recovered". */
+export function Checkbox({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
-    <ChipRow>
-      {(Object.keys(STATUS_LABELS) as LogStatus[]).map((s) => (
-        <Chip
-          key={s}
-          label={STATUS_LABELS[s]}
-          on={value === s}
-          onPress={() => onChange(allowNone && value === s ? null : s)}
-        />
-      ))}
-    </ChipRow>
+    <Pressable
+      onPress={() => onChange(!value)}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: value }}
+      style={styles.checkRow}>
+      <View style={[styles.box, value && styles.boxOn]}>
+        {value && <ThemedText style={styles.tick}>✓</ThemedText>}
+      </View>
+      <ThemedText>{label}</ThemedText>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.one },
+  box: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: '#8888',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boxOn: { backgroundColor: '#30A46C', borderColor: '#30A46C' },
+  tick: { color: '#fff', fontSize: 14, lineHeight: 18 },
   badge: { borderWidth: 2, borderRadius: Spacing.four, paddingHorizontal: Spacing.two, paddingVertical: 2 },
 });

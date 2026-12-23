@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Field } from '@/components/field';
 import { NamePicker } from '@/components/name-picker';
-import { PainBadge, PainPicker, StatusPicker } from '@/components/pain';
+import { Checkbox, PainBadge, PainPicker } from '@/components/pain';
 import { Screen } from '@/components/screen';
 import { LoadStatus } from '@/components/status';
 import { ThemedText } from '@/components/themed-text';
@@ -18,7 +18,7 @@ import { bodyPartName } from '@/lib/body-parts';
 import { sinceDate, timeAgo } from '@/lib/dates';
 import { STATUS_LABELS } from '@/lib/log-schema';
 import { useMe } from '@/lib/me';
-import type { InjuryLog, LogStatus } from '@/lib/types';
+import type { InjuryLog } from '@/lib/types';
 
 export default function LogScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -90,7 +90,8 @@ function AddUpdate({ log, onAdded }: { log: InjuryLog; onAdded: () => void }) {
   const me = useMe();
   const [note, setNote] = useState('');
   const [pain, setPain] = useState<number | null>(null);
-  const [status, setStatus] = useState<LogStatus | null>(null);
+  // Ticking flips the injury: ongoing → recovered, or recovered → ongoing again.
+  const [flip, setFlip] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isOwner = me?.id === log.personId;
@@ -100,10 +101,11 @@ function AddUpdate({ log, onAdded }: { log: InjuryLog; onAdded: () => void }) {
     setBusy(true);
     setError(null);
     try {
+      const status = flip ? (log.status === 'recovered' ? 'active' : 'recovered') : null;
       await sendJson(`/api/logs/${log.id}/updates`, 'POST', { authorId: me.id, note, pain, status });
       setNote('');
       setPain(null);
-      setStatus(null);
+      setFlip(false);
       onAdded();
     } catch (e) {
       setError((e as Error).message);
@@ -132,10 +134,11 @@ function AddUpdate({ log, onAdded }: { log: InjuryLog; onAdded: () => void }) {
                 Pain today (optional)
               </ThemedText>
               <PainPicker value={pain} onChange={setPain} allowNone />
-              <ThemedText type="small" themeColor="textSecondary">
-                Status (optional)
-              </ThemedText>
-              <StatusPicker value={status} onChange={setStatus} allowNone />
+              <Checkbox
+                label={log.status === 'recovered' ? 'Hurting again (reopen)' : 'Recovered'}
+                value={flip}
+                onChange={setFlip}
+              />
             </>
           )}
           {error && (
@@ -147,7 +150,7 @@ function AddUpdate({ log, onAdded }: { log: InjuryLog; onAdded: () => void }) {
             title="Post"
             onPress={submit}
             loading={busy}
-            disabled={!note.trim() && pain === null && status === null}
+            disabled={!note.trim() && pain === null && !flip}
           />
         </>
       )}
