@@ -5,7 +5,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MONTHS, thisMonth } from '@/lib/dates';
 
-const YEARS_BACK = 15;
+const YEARS_BACK = 41; // this year plus the 40 before it
 
 /** Month and year dropdowns (value is YYYY-MM). Future months aren't offered. */
 export function MonthPicker({ value, onChange }: { value: string; onChange: (ym: string) => void }) {
